@@ -380,12 +380,11 @@ class RmEpDriver:
 
         if vel is not None:
             vx, vy, vz = vel
-            vx_global = vy
-            vy_global = vx
-            cos_yaw = math.cos(calibrated_yaw)
-            sin_yaw = math.sin(calibrated_yaw)
-            odom.twist.twist.linear.x = vx_global * cos_yaw + vy_global * sin_yaw
-            odom.twist.twist.linear.y = -vx_global * sin_yaw + vy_global * cos_yaw
+            # RoboMaster EP SDK 返回的是底盘本体系速度。
+            # nav_msgs/Odometry.twist 约定发布 child_frame_id(base_link) 下的速度，
+            # 因此这里不再按 yaw 旋转到世界坐标系，避免直行时出现 x/y 串扰。
+            odom.twist.twist.linear.x = vy
+            odom.twist.twist.linear.y = vx
             odom.twist.twist.linear.z = 0.0
             odom.twist.twist.angular.x = 0.0
             odom.twist.twist.angular.y = 0.0
